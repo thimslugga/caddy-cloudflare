@@ -1,6 +1,6 @@
 # Release procedure
 
-Signed Git tags are the release authority. `CADDY_VERSION` contains the
+Git tags are the release authority. `CADDY_VERSION` contains the
 upstream Caddy version used in the project image. Release tags add an image
 revision in the form `vX.Y.Z-rN`; the workflow creates the corresponding GitHub
 Release after publication succeeds.
@@ -39,9 +39,13 @@ After merging the release pull request:
 caddy_version="$(<CADDY_VERSION)"
 revision=1
 release_tag="v${caddy_version}-r${revision}"
-git tag --sign "${release_tag}" --message "Release ${release_tag}"
+git tag --annotate "${release_tag}" --message "Release ${release_tag}"
 git push origin "${release_tag}"
 ```
+
+Tags are not signed yet, and the release workflow does not check signatures. To
+sign them later, set up Git signing and use `git tag --sign` in place of
+`git tag --annotate`.
 
 Set `revision` to the selected release revision. The release workflow validates
 the Caddy portion of the tag against `CADDY_VERSION`, reruns CI, and publishes
