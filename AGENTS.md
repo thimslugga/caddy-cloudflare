@@ -6,7 +6,7 @@
 
 ## Examples
 
-- Dockerfiles: `docs/examples/dockerfile`
-- Podman quadlet: `docs/examples/quadlet`
+- Containerfiles: `docs/examples/dockerfile`
+- Podman Quadlet: `docs/examples/quadlet`
 - Docker compose: `docs/examples/compose`
 - Caddy config: `docs/examples/caddy`

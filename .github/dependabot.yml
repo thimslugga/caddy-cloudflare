@@ -2,7 +2,7 @@
 version: 2
 updates:
   - package-ecosystem: docker
-    directory: "/"
+    directory: "/container"
     schedule:
       interval: weekly
       day: sunday
@@ -15,6 +15,9 @@ updates:
       docker-dependencies:
         patterns:
           - "*"
+    commit-message:
+      prefix: build
+      include: scope
 
   - package-ecosystem: docker
     directory: "/docs/examples/dockerfile"
@@ -30,6 +33,9 @@ updates:
       example-docker-dependencies:
         patterns:
           - "*"
+    commit-message:
+      prefix: build
+      include: scope
 
   - package-ecosystem: github-actions
     directory: "/"
@@ -47,4 +53,23 @@ updates:
           - "*"
     commit-message:
       prefix: ci
+      include: scope
+
+  - package-ecosystem: uv
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: sunday
+      time: "06:00"
+      timezone: America/New_York
+    labels:
+      - dependencies
+      - python
+    groups:
+      python-dependencies:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: build
+      prefix-development: build
       include: scope

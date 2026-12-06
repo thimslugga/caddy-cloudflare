@@ -1,0 +1,20 @@
+# .gitleaks.toml
+#
+# Gitleaks configuration (https://github.com/gitleaks/gitleaks). Gitleaks reads
+# this file automatically from the repository root.
+#
+#   gitleaks git --redact .   # scan commit history
+#   gitleaks dir --redact .   # scan the working tree
+
+title = "caddy-cloudflare"
+
+[extend]
+# Keep every default rule and add only the allowlist below.
+useDefault = true
+
+[[allowlists]]
+description = "Local tool environments and caches, which are not committed"
+paths = [
+    '''(^|/)\.venv/''',
+    '''(^|/)\.(ruff|rumdl|ryl|mypy|pytest)_cache/''',
+]

@@ -1,0 +1,4 @@
+# The image is assembled from upstream stages plus local patches;
+# nothing else is copied into the build.
+*
+!patches/

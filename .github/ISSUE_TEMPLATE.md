@@ -34,9 +34,9 @@ assignees: ''
 
 ## Environment
 <!-- Please complete the following information -->
-- OS [e.g., Linux, Windows, macOS]:
-- Architecture [e.g., x86, x64, ARM]:
-- Version [e.g., latest, 2.11.4-r1, etc]:
+- OS [for example, Linux, Windows, macOS]:
+- Architecture [for example, x86, x64, ARM]:
+- Version [for example, latest, 2.11.9-r1, etc]:
 - Other relevant software versions:
 
 ## Screenshots/Logs

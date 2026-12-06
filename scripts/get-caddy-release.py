@@ -8,6 +8,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 RELEASE_URL = "https://api.github.com/repos/caddyserver/caddy/releases/latest"
+
 REQUEST_TIMEOUT_SECONDS = 10
 
 

@@ -1,6 +1,6 @@
 ---
 name: Pull Request
-about: Create a pull request to implement a change to the project
+about: Create a pull request to change the project
 title: ''
 labels: ''
 assignees: ''
@@ -33,11 +33,11 @@ Fixes #
 
 ## Checklist
 <!-- Please check all that apply by replacing [ ] with [x] -->
-- [ ] My code follows the project's style guidelines
+- [ ] My code follows the style guidelines of this project
 - [ ] I have performed a self-review of my code
 - [ ] I have commented my code, particularly in hard-to-understand areas
-- [ ] I have updated the documentation accordingly
-- [ ] My changes generate no new warnings
+- [ ] I have updated the documentation to match
+- [ ] My changes do not generate new warnings
 - [ ] I have added tests that prove my fix is effective or that my feature works
 - [ ] New and existing unit tests pass locally with my changes
 - [ ] Any dependent changes have been merged and published

@@ -1,6 +1,6 @@
 # Project Issues and Gaps
 
-Reviewed on 2026-09-26 and updated after implementing `docs/PLAN.md`.
+Reviewed on 2026-09-26 and updated after implementing the remediation plan.
 
 ## Validation completed
 

@@ -1,0 +1,56 @@
+---
+name: Examples
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: "examples-${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  examples:
+    name: Build example ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: standard
+            containerfile: Containerfile
+          - name: alpine
+            containerfile: Containerfile.alpine
+          - name: rootless
+            containerfile: Containerfile.rootless
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install project tools
+        uses: jdx/mise-action@6be3c7ed4c21d4f76b208d351d95aac273ebb76d # v5.2.4
+
+      - name: Read Caddy version
+        id: version
+        shell: bash
+        run: printf 'value=%s\n' "$(<CADDY_VERSION)" >> "${GITHUB_OUTPUT}"
+
+      - name: Build example
+        uses: redhat-actions/buildah-build@719e3c40d8af9790c23eca13f7daa339f2867034 # v3.1.0
+        with:
+          build-args: |
+            BUILD_DATE=${{ github.event.repository.updated_at }}
+            CADDY_RELEASE=${{ steps.version.outputs.value }}
+            IMAGE_VERSION=example-${{ matrix.name }}-${{ github.sha }}
+            VCS_REF=${{ github.sha }}
+          containerfiles: docs/examples/dockerfile/${{ matrix.containerfile }}
+          context: .
+          image: caddy-example
+          oci: true
+          squash: false
+          tags: ${{ matrix.name }}
+
+      - name: Verify example
+        run: just verify-example "${{ matrix.name }}" "caddy-example:${{ matrix.name }}"

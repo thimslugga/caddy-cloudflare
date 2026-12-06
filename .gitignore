@@ -5,7 +5,6 @@ out/
 tmp/
 /coverage
 bin/
-/docs/styles/
 
 # Distribution / packaging
 *.tar.gz
@@ -17,10 +16,12 @@ bin/
 
 ### Environment ###
 
-# dotenv environment variables file
+# dotenv environment variable files. Only the .env.example templates are tracked.
 .env
-.env.local
-.env.test
+.env.*
+*.env
+!.env.example
+!*.env.example
 
 ### Python ###
 
@@ -31,6 +32,8 @@ __pycache__/
 .cache
 .ruff_cache
 .mypy_cache
+.rumdl_cache
+.ryl_cache
 .pytest_cache
 .coverage
 .pyright
@@ -106,6 +109,12 @@ $RECYCLE.BIN/
 
 #.git/
 
+# Vale packages are synced by `vale sync`; only the project vocabulary is tracked.
+/.github/styles/*
+!/.github/styles/config/
+/.github/styles/config/*
+!/.github/styles/config/vocabularies/
+
 ### Edtitors ###
 
 *~
@@ -122,26 +131,17 @@ $RECYCLE.BIN/
 # Devcontainer
 .devcontainer/*
 
-# Zed editor
-.zed/*
-
 # JetBrains
 .idea/*
 
-# Kiro
-.kiro/*
-!.kiro/settings/lsp.json
-!.kiro/settings/mcp.json
-!.kiro/specs
-!.kiro/steering
-!.kiro/skills
-!.kiro/powers
-!.kiro/agents
-!.kiro/agent-sops
+# Zed editor
+.zed/*
 
 # Claude Code
 .claude/*
 !.claude/settings.json
+!.claude/agents
+!.claude/skills
 
 # Codex
 .codex/*
@@ -149,6 +149,19 @@ $RECYCLE.BIN/
 !.codex/agents
 !.codex/skills
 
+# Kiro
+.kiro/*
+!.kiro/settings/lsp.json
+!.kiro/settings/mcp.json
+!.kiro/agents
+!.kiro/agent-sops
+!.kiro/powers
+!.kiro/skills
+!.kiro/specs
+!.kiro/steering
+
+# Agents
+.agent/*
 .agents/*
 !.agents/skills
 !.agents/agents
