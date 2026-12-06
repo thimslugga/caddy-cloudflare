@@ -25,13 +25,27 @@ shell_variant = bash
 [*.{bat,ps1,psm1}]
 end_of_line = crlf
 
+[*.{py,pyi}]
+indent_style = space
+indent_size = 4
+max_line_length = 100
+
+[*.go]
+indent_style = tab
+indent_size = 4
+
+[go.{mod,sum,work}]
+indent_style = tab
+indent_size = 4
+
 [Makefile]
 indent_style = tab
 indent_size = 4
 
 [justfile]
 indent_style = space
-indent_size = 4
+# just --fmt owns recipe indentation, and embedded bash is nested by 2.
+indent_size = unset
 
 [Dockerfile*]
 indent_style = space
@@ -41,16 +55,11 @@ indent_size = 2
 indent_style = space
 indent_size = 2
 
-[*.py]
-indent_style = space
-indent_size = 4
-max_line_length = 100
-
-[*.{json,jsonc,json5,hujson}]
+[*.{json,jsonc,json5,hujson,ign,ignition}]
 indent_style = space
 indent_size = 2
 
-[*.{yml,yaml}]
+[*.{yml,yaml,bu,butane}]
 indent_style = space
 indent_size = 2
 max_line_length = 120
@@ -64,14 +73,23 @@ indent_style = space
 indent_size = 4
 max_line_length = 100
 
-[*.{ini,cfg,conf}]
+# INI-style files, including Podman Quadlet units (.container, .volume, .network,
+# .pod, .kube, .build, .image) and systemd units.
+[*.{ini,cfg,conf,service,timer,socket,path,mount,target,container,volume,network,pod,kube,build,image}]
 indent_style = space
 indent_size = 4
+
+# Dotenv files hold values that must not gain trailing whitespace.
+[{.env,.env.*,*.env,*.env.*}]
+end_of_line = lf
+trim_trailing_whitespace = true
+insert_final_newline = true
 
 [*.md]
 end_of_line = lf
 indent_style = space
-indent_size = 2
+# List continuation lines align to the list marker (3 spaces for "1."); rumdl
+# owns Markdown indentation.
+indent_size = unset
 trim_trailing_whitespace = false
 insert_final_newline = true
-max_line_length = 80

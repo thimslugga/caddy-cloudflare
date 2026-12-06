@@ -1,0 +1,57 @@
+# cliff.toml
+#
+# git-cliff configuration (https://git-cliff.org).
+#
+# CHANGELOG.md is curated by hand and records user-facing changes only. Use
+# git-cliff to draft entries or release notes from commit history:
+#
+#   git cliff --unreleased          # commits since the last release tag
+#   git cliff --latest              # commits in the most recent release
+#   git cliff --tag v2.11.9-r1 -u   # preview the next release before tagging
+
+[changelog]
+header = """
+# Changelog
+
+"""
+body = """
+{% if version -%}
+## {{ version | trim_start_matches(pat="v") }} - {{ timestamp | date(format="%Y-%m-%d") }}
+{% else -%}
+## Unreleased
+{% endif -%}
+{% for group, commits in commits | group_by(attribute="group") %}
+### {{ group | upper_first }}
+
+{% for commit in commits -%}
+- {% if commit.scope %}**{{ commit.scope }}:** {% endif -%}
+    {% if commit.breaking %}[**breaking**] {% endif -%}
+    {{ commit.message | upper_first }}
+{% endfor %}
+{% endfor %}
+"""
+footer = ""
+trim = true
+
+[git]
+conventional_commits = true
+# Early history and merge commits do not follow Conventional Commits.
+filter_unconventional = true
+split_commits = false
+protect_breaking_commits = true
+filter_commits = false
+topo_order = false
+sort_commits = "oldest"
+# Release tags look like v2.11.9-r1: the Caddy version plus an image revision.
+tag_pattern = "v[0-9]+\\.[0-9]+\\.[0-9]+-r[0-9]+"
+# Parsers are matched in order and the first match wins.
+commit_parsers = [
+    { message = "^Merge ", skip = true },
+    { message = "^chore\\(release\\)", skip = true },
+    { message = "^[a-z]+\\(deps(-dev)?\\)", group = "Dependencies" },
+    { message = "^feat", group = "Added" },
+    { message = "^fix", group = "Fixed" },
+    { message = "^(refactor|perf)", group = "Changed" },
+    { message = "^docs", group = "Documentation" },
+    { message = "^(build|ci|chore|style|test)", group = "Maintenance" },
+]

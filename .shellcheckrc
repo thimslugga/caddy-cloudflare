@@ -1,5 +1,7 @@
+# .shellcheckrc
+
 # Project automation uses Bash.
-shell=bash
+#shell=bash
 
 # Enable every optional check, including variable quoting and Bash test style.
 enable=all
