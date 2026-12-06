@@ -9,7 +9,6 @@ requires-python = ">=3.12"
 dev = [
     "ruff",
     "ty",
-    "mypy",
     "pytest",
     "pytest-asyncio",
     "pytest-cov",
@@ -22,34 +21,40 @@ index-strategy = "first-index"
 [tool.ruff]
 line-length = 100
 indent-width = 4
-# target-version is inferred from [project].requires-python; set it here only if you don't declare that.
+# target-version is inferred from [project].requires-python; set it here only
+# if you don't declare that.
 #target-version = "py312"
 include = ["pyproject.toml", "scripts/**/*.py"]
 exclude = [
-    ".bzr",
-    ".direnv",
-    ".eggs",
     ".git",
     ".git-rewrite",
+    ".svn",
+    ".bzr",
     ".hg",
+    ".github",
+    ".vscode",
+    ".devcontainer",
+    ".agent",
+    ".agents",
+    ".claude",
+    ".codex",
+    ".kiro",
+    ".pi",
+    ".direnv",
+    ".eggs",
     ".ipynb_checkpoints",
+    ".tox",
     ".nox",
     ".pants.d",
     ".pyenv",
     ".cache",
+    ".ruff_cache",
+    ".pytype",
     ".mypy_cache",
     ".pytest_cache",
-    ".pytype",
-    ".ruff_cache",
     ".rumdl_cache",
-    ".svn",
-    ".tox",
+    ".ryl_cache",
     ".venv",
-    ".vscode",
-    ".codex",
-    ".github",
-    ".claude",
-    ".kiro",
     "__pypackages__",
     "_build",
     "buck-out",
@@ -65,7 +70,8 @@ exclude = [
 
 [tool.ruff.lint]
 # Enable Pyflakes (`F`) and a subset of the pycodestyle (`E`) codes by default.
-# Unlike Flake8, Ruff doesn't enable pycodestyle warnings (`W`) or McCabe complexity (`C901`) by default.
+# Unlike Flake8, Ruff doesn't enable pycodestyle warnings (`W`) or McCabe
+# complexity (`C901`) by default.
 select = [
     "E", "W",   # pycodestyle
     "F",        # pyflakes
@@ -137,8 +143,6 @@ ban-relative-imports = "all"
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 "os.path".msg = "Use pathlib.Path"
 "httpx".msg = "Use requests"
-#"requests".msg = "Use httpx (project standard)"   # example: substitute your own choices
-#"django".msg = "Use flask"
 
 [tool.ruff.format]
 quote-style = "double"
@@ -150,14 +154,6 @@ docstring-code-line-length = "dynamic"
 
 [tool.ty.rules]
 index-out-of-bounds = "ignore"
-
-# See https://mypy.readthedocs.io/en/latest/config_file.html for more mypy options.
-[tool.mypy]
-python_version = "3.12"
-strict = true
-warn_return_any = true
-warn_unused_configs = true
-enable_error_code = ["explicit-override"]
 
 [tool.pytest.ini_options]
 markers = [

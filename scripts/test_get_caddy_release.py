@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-SCRIPT_PATH = Path(__file__).with_name("get-latest-caddy-release.py")
-SCRIPT_SPEC = spec_from_file_location("get_latest_caddy_release", SCRIPT_PATH)
+SCRIPT_PATH = Path(__file__).with_name("get-caddy-release.py")
+SCRIPT_SPEC = spec_from_file_location("get_caddy_release", SCRIPT_PATH)
 assert SCRIPT_SPEC is not None
 assert SCRIPT_SPEC.loader is not None
 SCRIPT = module_from_spec(SCRIPT_SPEC)
@@ -16,10 +16,10 @@ SCRIPT_SPEC.loader.exec_module(SCRIPT)
 
 def test_get_latest_release_removes_v_prefix(monkeypatch: pytest.MonkeyPatch) -> None:
     """Return a plain version for a valid GitHub release response."""
-    response = io.BytesIO(b'{"tag_name": "v2.11.4"}')
+    response = io.BytesIO(b'{"tag_name": "v2.11.9"}')
     monkeypatch.setattr(SCRIPT, "urlopen", lambda request, timeout: response)
 
-    assert SCRIPT.get_latest_release() == "2.11.4"
+    assert SCRIPT.get_latest_release() == "2.11.9"
 
 
 def test_get_latest_release_rejects_missing_tag(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -36,11 +36,11 @@ def test_main_prints_release(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     """Write a successful lookup to stdout and return success."""
-    monkeypatch.setattr(SCRIPT, "get_latest_release", lambda: "2.11.4")
+    monkeypatch.setattr(SCRIPT, "get_latest_release", lambda: "2.11.9")
 
     assert SCRIPT.main() == 0
     captured = capsys.readouterr()
-    assert captured.out == "2.11.4\n"
+    assert captured.out == "2.11.9\n"
     assert captured.err == ""
 
 
