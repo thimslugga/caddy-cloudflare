@@ -220,3 +220,20 @@ verify-example name image:
     "${engine}" logs "${container_id}" >&2
     printf 'FAIL: the rootless listeners did not respond\n' >&2
     exit 1
+
+[doc("Create or update the main branch ruleset from .github/rulesets/main.json")]
+[script("bash")]
+apply-ruleset:
+    set -Eeuo pipefail
+
+    file=".github/rulesets/main.json"
+    repo="$(gh repo view --json nameWithOwner --jq .nameWithOwner)"
+    name="$(jq -r .name "${file}")"
+    id="$(gh api "repos/${repo}/rulesets" --jq ".[] | select(.name == \"${name}\") | .id")"
+    if [[ -n "${id}" ]]; then
+      printf 'Updating ruleset %s (%s) in %s\n' "${name}" "${id}" "${repo}"
+      gh api --method PUT "repos/${repo}/rulesets/${id}" --input "${file}" --silent
+    else
+      printf 'Creating ruleset %s in %s\n' "${name}" "${repo}"
+      gh api --method POST "repos/${repo}/rulesets" --input "${file}" --silent
+    fi

@@ -110,6 +110,18 @@ demand with `gh workflow run examples.yml`. The Containerfile copies
 in upstream Caddy and names the change that makes it unnecessary. See
 [`patches/README.md`](../patches/README.md).
 
+## Branch ruleset
+
+`.github/rulesets/main.json` defines the ruleset for the default branch. Apply it
+with `just apply-ruleset`, which creates the ruleset or updates it in place. It
+needs the `gh` CLI logged in with admin access to the repository.
+
+Force pushes and deletion of the branch are blocked. Changes need a pull request,
+with no approvals required, and the `Static checks` and `Build and test primary
+image` jobs must pass. Repository admins can bypass these rules through a pull
+request only. The `Examples` workflow is not required, because it runs only for
+some changes. To change the rules, edit the file and run the recipe again.
+
 ## Dependency updates
 
 Dependabot opens weekly pull requests for Docker images, GitHub Actions, and

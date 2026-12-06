@@ -25,6 +25,7 @@ hooks = [
     { id = "check-merge-conflict" },
     # The justfile shebang selects the interpreter and is not meant to be executed.
     { id = "check-shebang-scripts-are-executable", exclude = "^justfile$" },
+    { id = "check-json" },
     { id = "check-toml" },
     { id = "detect-private-key" },
     { id = "end-of-file-fixer" },
