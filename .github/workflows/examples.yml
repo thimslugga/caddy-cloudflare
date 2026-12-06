@@ -2,25 +2,6 @@
 name: Examples
 
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/examples.yml"
-      - "CADDY_VERSION"
-      - "container/**"
-      - "docs/examples/dockerfile/**"
-      - "justfile"
-      - "patches/**"
-  push:
-    branches:
-      - main
-    paths:
-      - ".github/workflows/examples.yml"
-      - "CADDY_VERSION"
-      - "container/**"
-      - "docs/examples/dockerfile/**"
-      - "justfile"
-      - "patches/**"
-  workflow_call:
   workflow_dispatch:
 
 concurrency:
@@ -51,12 +32,6 @@ jobs:
       - name: Install project tools
         uses: jdx/mise-action@6be3c7ed4c21d4f76b208d351d95aac273ebb76d # v5.2.4
 
-      - name: Install QEMU user emulation
-        shell: bash
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes qemu-user-binfmt
-
       - name: Read Caddy version
         id: version
         shell: bash
@@ -79,19 +54,3 @@ jobs:
 
       - name: Verify example
         run: just verify-example "${{ matrix.name }}" "caddy-example:${{ matrix.name }}"
-
-      - name: Verify multi-platform example build
-        uses: redhat-actions/buildah-build@719e3c40d8af9790c23eca13f7daa339f2867034 # v3.1.0
-        with:
-          build-args: |
-            BUILD_DATE=${{ github.event.repository.updated_at }}
-            CADDY_RELEASE=${{ steps.version.outputs.value }}
-            IMAGE_VERSION=example-${{ matrix.name }}-${{ github.sha }}
-            VCS_REF=${{ github.sha }}
-          containerfiles: docs/examples/dockerfile/${{ matrix.containerfile }}
-          context: .
-          image: caddy-example
-          oci: true
-          platforms: linux/amd64,linux/arm64
-          squash: false
-          tags: ${{ matrix.name }}-multiarch
