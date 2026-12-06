@@ -18,13 +18,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - name: standard
-            containerfile: Containerfile
-          - name: alpine
-            containerfile: Containerfile.alpine
-          - name: rootless
-            containerfile: Containerfile.rootless
+        name:
+          - alpine
+          - rootless
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -45,7 +41,7 @@ jobs:
             CADDY_RELEASE=${{ steps.version.outputs.value }}
             IMAGE_VERSION=example-${{ matrix.name }}-${{ github.sha }}
             VCS_REF=${{ github.sha }}
-          containerfiles: docs/examples/dockerfile/${{ matrix.containerfile }}
+          containerfiles: docs/examples/${{ matrix.name }}/Containerfile
           context: .
           image: caddy-example
           oci: true

@@ -169,7 +169,7 @@ scan-image image=dev_tag:
       --severity HIGH,CRITICAL \
       --input "${workdir}/image.tar"
 
-[doc("Verify a built example image; name is standard, alpine, or rootless")]
+[doc("Verify a built example image; name is alpine or rootless")]
 [script("bash")]
 verify-example name image:
     set -Eeuo pipefail

@@ -20,7 +20,9 @@ updates:
       include: scope
 
   - package-ecosystem: docker
-    directory: "/docs/examples/dockerfile"
+    directories:
+      - "/docs/examples/alpine"
+      - "/docs/examples/rootless"
     schedule:
       interval: weekly
       day: sunday
