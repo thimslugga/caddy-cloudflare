@@ -17,9 +17,13 @@ jobs:
     permissions:
       contents: write
 
+  examples:
+    name: Validate examples
+    uses: ./.github/workflows/examples.yml
+
   publish:
     name: Publish image
-    needs: validate
+    needs: [validate, examples]
     runs-on: ubuntu-latest
     permissions:
       attestations: write

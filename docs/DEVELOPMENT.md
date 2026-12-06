@@ -101,7 +101,11 @@ just scan-image
 labels, two Caddyfiles, and an HTTP response. `scan-image` runs Trivy with
 `.trivyignore`. `verify-example` does the same version check for an example
 image. CI calls the same recipes. A local pass predicts the CI result, except for
-QEMU, the Compose steps, and publishing. The Containerfile copies
+QEMU, the Compose steps, and publishing.
+
+The example Containerfiles build in a separate workflow, `examples.yml`. It runs
+when the examples, `container/`, or `patches/` change, before a release, and on
+demand with `gh workflow run examples.yml`. The Containerfile copies
 `patches/` into the builder stage. Each module in `patches/` works around a gap
 in upstream Caddy and names the change that makes it unnecessary. See
 [`patches/README.md`](../patches/README.md).
