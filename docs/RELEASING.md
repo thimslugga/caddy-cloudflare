@@ -7,20 +7,25 @@ Release after publication succeeds.
 
 ## Prepare a release
 
-1. Run `scripts/get-latest-caddy-release.py` and choose the target stable Caddy
+1. Run `scripts/get-caddy-release.py` and choose the target stable Caddy
    release.
 2. Update `CADDY_VERSION`.
 3. Resolve and update the Cloudflare DNS and caddy-security module versions in
-   every Dockerfile.
+   every Containerfile.
 4. Resolve each exact Caddy runtime and builder tag to its multi-architecture
-   manifest digest and update the matching Dockerfile argument.
-5. Choose the image revision. Use `r1` for a new Caddy version and increment the
+   manifest digest and update the matching Containerfile argument.
+5. Review the `--replace` pins in every Containerfile and the `.trivyignore`
+   entries. Remove a pin once Caddy and the plugins require at least that
+   version. Remove an entry when the base image no longer reports it or its
+   expiry date has passed. `govulncheck -mode=binary` on the built `caddy`
+   binary lists the Go advisories that apply.
+6. Choose the image revision. Use `r1` for a new Caddy version and increment the
    revision for plugin, base image, or project changes that retain the same
    Caddy version.
-6. Update documented image versions and `.env.example` files.
-7. Add the release notes to `CHANGELOG.md`.
-8. Run `mise install`, `just check`, and `just build`.
-9. Open a pull request and require the CI workflow to pass.
+7. Update documented image versions and `.env.example` files.
+8. Add the release notes to `CHANGELOG.md`.
+9. Run `mise install`, `just check`, and `just build`.
+10. Open a pull request and require the CI workflow to pass.
 
 The release pull request must keep the Caddy binary version aligned with
 `CADDY_VERSION`. The OCI image version and immutable image tag must match the
@@ -50,6 +55,16 @@ Verify the registry digest and generated GitHub Release notes contain:
 - immutable image tag and digest
 - supported platforms
 - changes and known limitations
+
+## Remove the curves patch
+
+The `patches/curves/` module and its `--with` flag in every Containerfile exist
+only until Caddy accepts `secp256r1mlkem768` and `secp384r1mlkem1024` upstream
+([caddyserver/caddy#8497](https://github.com/caddyserver/caddy/pull/8497)).
+When a stable Caddy release includes that change, delete `patches/curves/`,
+the `--with` flag, the CI step named `Verify curve names`, and the build-info
+check for the module. If no other patch remains, also delete `patches/`, the
+`COPY patches` line, and the `!patches/` line in `.dockerignore`.
 
 ## Roll back
 

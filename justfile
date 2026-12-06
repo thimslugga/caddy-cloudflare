@@ -1,14 +1,15 @@
 #!/usr/bin/env just --justfile
 
+set unstable
 set dotenv-load
 set shell := ["bash", "-euo", "pipefail", "-c"]
-set unstable
 
 caddy_version := trim(read("CADDY_VERSION"))
 registry := env("REGISTRY", "ghcr.io")
 image_name := env("IMAGE_NAME", "thimslugga/caddy-cloudflare")
 image := registry + "/" + image_name
 dev_tag := image + ":dev"
+container_engine := env("CONTAINER_ENGINE", "podman")
 
 [default]
 [doc("List available recipes")]
@@ -17,20 +18,11 @@ help:
 
 [doc("Run all local static checks")]
 check:
-    actionlint -color=false -shellcheck=shellcheck .github/workflows/*.yml
-    yamllint -f parsable .
-    rumdl check . --color never --exclude "docs/styles/**"
-    hadolint Dockerfile docs/examples/dockerfile/Dockerfile*
-    just --fmt --check
-    just --dry-run build 2>&1 | shellcheck --shell=bash -
     uv sync --frozen
-    uv run --frozen --no-sync ruff check .
-    uv run --frozen --no-sync ruff format --check .
-    uv run --frozen --no-sync ty check scripts/get-latest-caddy-release.py
-    uv run --frozen --no-sync mypy scripts/get-latest-caddy-release.py
-    uv run --frozen --no-sync pytest
     vale sync
-    vale README.md CHANGELOG.md .github/CONTRIBUTING.md .github/SECURITY.md docs/DEVELOPMENT.md docs/RELEASING.md docs/examples
+    prek run --all-files
+    prek run --all-files --hook-stage pre-push
+    just --dry-run build 2>&1 | shellcheck --shell=bash -
     git diff --check
 
 [doc("Print the configured Caddy version")]
@@ -39,7 +31,7 @@ show-version:
 
 [doc("Print the latest stable Caddy version")]
 latest-version:
-    @scripts/get-latest-caddy-release.py
+    @scripts/get-caddy-release.py
 
 [private]
 [script("bash")]
@@ -61,9 +53,10 @@ build tag=dev_tag: (validate-version caddy_version)
     readonly build_date
     revision="$(git rev-parse HEAD)"
     readonly revision
-    docker build \
+    {{ container_engine }} build \
+      --file container/Containerfile \
       --build-arg "BUILD_DATE=${build_date}" \
-      --build-arg "CADDY_VERSION={{ caddy_version }}" \
+      --build-arg "CADDY_RELEASE={{ caddy_version }}" \
       --build-arg "IMAGE_VERSION=dev" \
       --build-arg "VCS_REF=${revision}" \
       --tag "{{ tag }}" \

@@ -7,7 +7,12 @@ A multi-architecture Caddy container image with these pinned modules:
 - [Cloudflare DNS](https://github.com/caddy-dns/cloudflare) `v0.2.4`
 - [caddy-security](https://github.com/greenpau/caddy-security) `v1.2.2`
 
-The current image builds Caddy `2.11.4` for `linux/amd64` and `linux/arm64`.
+The image also includes a small local patch, [`patches/curves/`](patches/curves/curves.go),
+that lets the Caddyfile `curves` option accept `secp256r1mlkem768` and
+`secp384r1mlkem1024`. Caddy does not yet accept these names. See
+[caddyserver/caddy#8497](https://github.com/caddyserver/caddy/pull/8497).
+
+The current image builds Caddy `2.11.9` for `linux/amd64` and `linux/arm64`.
 
 ## Image tags
 
@@ -23,7 +28,7 @@ Releases publish the following tags to
 Use an `X.Y.Z-rN` tag or image digest when deployments must not change without
 an explicit update. The revision suffix permits plugin, base image, and
 security updates without overwriting an existing release. Alpine and rootless
-Dockerfiles are tested examples and are not published as supported tags.
+Containerfiles are tested examples and are not published as supported tags.
 
 ## Quick start
 
@@ -58,7 +63,7 @@ docker run --detach \
   --volume "${PWD}/Caddyfile:/etc/caddy/Caddyfile:ro" \
   --volume caddy-data:/data \
   --volume caddy-config:/config \
-  ghcr.io/thimslugga/caddy-cloudflare:2.11.4-r1
+  ghcr.io/thimslugga/caddy-cloudflare:2.11.9-r1
 ```
 
 Keep `/data` during upgrades because it stores certificates and other Caddy
@@ -75,7 +80,7 @@ Create a Cloudflare API token limited to the zones Caddy manages. Grant `Zone`
 
 - [Caddyfile](docs/examples/caddy/README.md)
 - [Compose](docs/examples/compose/README.md)
-- [Dockerfiles](docs/examples/dockerfile/README.md)
+- [Containerfiles](docs/examples/dockerfile/README.md)
 - [Podman Quadlet](docs/examples/quadlet/README.md)
 
 ## Build locally

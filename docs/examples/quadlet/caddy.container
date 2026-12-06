@@ -5,7 +5,7 @@ After=network-online.target
 
 [Container]
 ContainerName=caddy
-Image=ghcr.io/thimslugga/caddy-cloudflare:2.11.4-r1
+Image=ghcr.io/thimslugga/caddy-cloudflare:2.11.9-r1
 Pull=newer
 LogDriver=journald
 EnvironmentFile=/etc/caddy/caddy.env

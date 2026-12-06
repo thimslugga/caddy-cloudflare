@@ -1,0 +1,12 @@
+# Trivy ignore list. Each entry needs a reason and an expiry date, so it is
+# reviewed again after the base image is rebuilt. Trivy reads this file from the
+# repository root.
+
+# busybox: the advisory covers Alpine's busybox-extras-openrc service starting
+# httpd. The runtime image has no httpd applet and no OpenRC.
+CVE-2026-140044 exp:2027-02-01
+
+# OpenSSL QUIC denial of service in libcrypto3 and libssl3. Caddy is a static Go
+# binary that does not link OpenSSL, and its HTTP/3 uses the Go QUIC stack.
+CVE-2026-107494 exp:2027-02-01
+CVE-2026-124709 exp:2027-02-01
