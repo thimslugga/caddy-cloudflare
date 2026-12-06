@@ -5,6 +5,7 @@ Containerfiles?
 QEMU
 Quadlet
 Trivy
+binfmt
 gitleaks
 govulncheck
 justfile

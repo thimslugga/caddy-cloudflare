@@ -103,7 +103,8 @@ labels, two Caddyfiles, and an HTTP response. `scan-image` runs Trivy with
 image. CI calls the same recipes. A local pass predicts the CI result, except for
 publishing.
 
-CI and the release workflow build the primary image for amd64 only. The example
+CI and the release workflow build the primary image for amd64 only. See
+[`ARM64.md`](ARM64.md) to restore the arm64 image. The example
 Containerfiles build in a separate workflow, `examples.yml`, on demand with
 `gh workflow run examples.yml`. The Containerfile copies
 `patches/` into the builder stage. Each module in `patches/` works around a gap
