@@ -45,7 +45,7 @@ git push origin "${release_tag}"
 
 Set `revision` to the selected release revision. The release workflow validates
 the Caddy portion of the tag against `CADDY_VERSION`, reruns CI, and publishes
-the immutable `X.Y.Z-rN` image for `linux/amd64` and `linux/arm64`. After the
+the immutable `X.Y.Z-rN` image for `linux/amd64`. After the
 image passes its vulnerability scan, the workflow updates `X.Y.Z`, `X.Y`, `X`,
 and `latest`, attaches an SBOM and provenance, and creates the GitHub Release.
 

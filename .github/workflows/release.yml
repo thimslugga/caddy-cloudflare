@@ -60,19 +60,6 @@ jobs:
             printf 'created=%s\n' "$(git show -s --format=%cI HEAD)"
           } >> "${GITHUB_OUTPUT}"
 
-      - name: Install QEMU user emulation
-        shell: bash
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes qemu-user-binfmt
-
-      - name: Log in to GitHub Container Registry
-        uses: redhat-actions/podman-login@50c2d9a331bb67c8fdab99b86455fad05e2e3252 # v2.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
       - name: Generate image metadata
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
@@ -95,7 +82,6 @@ jobs:
           image: caddy-cloudflare
           labels: ${{ steps.meta.outputs.labels }}
           oci: true
-          platforms: linux/amd64,linux/arm64
           squash: false
           tags: ${{ steps.release.outputs.image_version }}
 
@@ -189,7 +175,7 @@ jobs:
             printf '## Container image\n\n'
             printf -- '- Image: %s:%s\n' "${IMAGE_NAME}" "${IMAGE_VERSION}"
             printf -- '- Digest: %s\n' "${IMAGE_DIGEST}"
-            printf -- '- Platforms: linux/amd64, linux/arm64\n'
+            printf -- '- Platforms: linux/amd64\n'
             printf -- '- Caddy: %s\n' "${CADDY_VERSION}"
             printf -- '- Cloudflare DNS: %s\n' "${cloudflare_version}"
             printf -- '- caddy-security: %s\n' "${security_version}"

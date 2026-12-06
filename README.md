@@ -2,7 +2,7 @@
 
 # Caddy Cloudflare
 
-A multi-architecture Caddy container image with these pinned modules:
+A Caddy container image with these pinned modules:
 
 - [Cloudflare DNS](https://github.com/caddy-dns/cloudflare) `v0.2.4`
 - [caddy-security](https://github.com/greenpau/caddy-security) `v1.2.2`
@@ -12,7 +12,7 @@ that lets the Caddyfile `curves` option accept `secp256r1mlkem768` and
 `secp384r1mlkem1024`. Caddy does not yet accept these names. See
 [caddyserver/caddy#8497](https://github.com/caddyserver/caddy/pull/8497).
 
-The current image builds Caddy `2.11.9` for `linux/amd64` and `linux/arm64`.
+The current image builds Caddy `2.11.9` for `linux/amd64`.
 
 ## Image tags
 

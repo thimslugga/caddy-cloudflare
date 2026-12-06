@@ -101,11 +101,10 @@ just scan-image
 labels, two Caddyfiles, and an HTTP response. `scan-image` runs Trivy with
 `.trivyignore`. `verify-example` does the same version check for an example
 image. CI calls the same recipes. A local pass predicts the CI result, except for
-the arm64 build and publishing.
+publishing.
 
-CI builds and tests the primary image for amd64 only. The arm64 image is built
-for the first time by the release workflow. The example Containerfiles build in
-a separate workflow, `examples.yml`, on demand with
+CI and the release workflow build the primary image for amd64 only. The example
+Containerfiles build in a separate workflow, `examples.yml`, on demand with
 `gh workflow run examples.yml`. The Containerfile copies
 `patches/` into the builder stage. Each module in `patches/` works around a gap
 in upstream Caddy and names the change that makes it unnecessary. See

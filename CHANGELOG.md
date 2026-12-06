@@ -17,6 +17,8 @@ This file records user-facing project changes.
 - Repaired and documented Compose, Caddyfile, Containerfile, and Quadlet examples.
 - Added image scanning, SBOM generation, and provenance attestations.
 - Separated the Caddy version from revisioned image release tags.
+- Stopped building and publishing the `linux/arm64` image. The image is now built
+  for `linux/amd64` only.
 - Moved image builds and CI to Podman and Buildah. `just build` uses Podman, and
   `CONTAINER_ENGINE=docker` selects Docker.
 - Renamed the Dockerfiles to Containerfiles and moved the primary one to
