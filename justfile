@@ -67,6 +67,7 @@ build tag=dev_tag: (validate-version caddy_version)
 verify-image image=dev_tag image_version="dev" revision="":
     set -Eeuo pipefail
 
+    # Unquoted on purpose, so a value such as "sudo podman" splits into words.
     engine="{{ container_engine }}"
     image="{{ image }}"
     expected_release="{{ caddy_version }}"
@@ -74,7 +75,7 @@ verify-image image=dev_tag image_version="dev" revision="":
     container_id=""
     cleanup() {
       if [[ -n "${container_id}" ]]; then
-        "${engine}" rm --force "${container_id}" >/dev/null 2>&1 || true
+        ${engine} rm --force "${container_id}" >/dev/null 2>&1 || true
       fi
       rm -rf -- "${workdir}"
     }
@@ -86,11 +87,11 @@ verify-image image=dev_tag image_version="dev" revision="":
     }
 
     printf '== binary version and modules\n'
-    actual_version="$("${engine}" run --rm --entrypoint caddy "${image}" version)"
+    actual_version="$(${engine} run --rm --entrypoint caddy "${image}" version)"
     [[ "${actual_version}" == "v${expected_release}"* ]] \
       || fail "expected v${expected_release}, got ${actual_version}"
 
-    build_info="$("${engine}" run --rm --entrypoint caddy "${image}" build-info)"
+    build_info="$(${engine} run --rm --entrypoint caddy "${image}" build-info)"
     cloudflare_version="$(sed -n 's/^ARG CLOUDFLARE_PLUGIN_VERSION=//p' container/Containerfile)"
     security_version="$(sed -n 's/^ARG CADDY_SECURITY_VERSION=//p' container/Containerfile)"
     grep -Eq "github.com/caddy-dns/cloudflare[[:space:]]+${cloudflare_version//./\\.}" \
@@ -102,7 +103,7 @@ verify-image image=dev_tag image_version="dev" revision="":
 
     printf '== OCI labels\n'
     label() {
-      "${engine}" image inspect --format "{{{{ index .Config.Labels \"$1\" }}" "${image}"
+      ${engine} image inspect --format "{{{{ index .Config.Labels \"$1\" }}" "${image}"
     }
     [[ "$(label org.opencontainers.image.version)" == "{{ image_version }}" ]] \
       || fail "image version label is not {{ image_version }}"
@@ -118,7 +119,7 @@ verify-image image=dev_tag image_version="dev" revision="":
     printf '== Caddyfiles\n'
     validate() {
       local output
-      if ! output="$("${engine}" run --rm --entrypoint caddy "${@:2}" \
+      if ! output="$(${engine} run --rm --entrypoint caddy "${@:2}" \
         --volume "$1:/etc/caddy/Caddyfile:ro,z" "${image}" \
         validate --config /etc/caddy/Caddyfile --adapter caddyfile 2>&1)"; then
         printf '%s\n' "${output}" >&2
@@ -140,9 +141,9 @@ verify-image image=dev_tag image_version="dev" revision="":
       || fail "the supported example Caddyfile is invalid"
 
     printf '== HTTP smoke test\n'
-    container_id="$("${engine}" run --detach --entrypoint caddy \
+    container_id="$(${engine} run --detach --entrypoint caddy \
       --publish 127.0.0.1::8080 "${image}" respond --listen :8080 --body ok)"
-    host_port="$("${engine}" port "${container_id}" 8080/tcp | head -n 1 | sed 's/.*://')"
+    host_port="$(${engine} port "${container_id}" 8080/tcp | head -n 1 | sed 's/.*://')"
     for _ in {1..15}; do
       if [[ "$(curl --fail --silent "http://127.0.0.1:${host_port}" || true)" == "ok" ]]; then
         printf 'all checks passed\n'
@@ -150,7 +151,7 @@ verify-image image=dev_tag image_version="dev" revision="":
       fi
       sleep 1
     done
-    "${engine}" logs "${container_id}" >&2
+    ${engine} logs "${container_id}" >&2
     fail "Caddy did not return the expected response"
 
 [doc("Scan a built image with Trivy, using .trivyignore")]
@@ -174,19 +175,20 @@ scan-image image=dev_tag:
 verify-example name image:
     set -Eeuo pipefail
 
+    # Unquoted on purpose, so a value such as "sudo podman" splits into words.
     engine="{{ container_engine }}"
     expected_release="{{ caddy_version }}"
     workdir="$(mktemp -d)"
     container_id=""
     cleanup() {
       if [[ -n "${container_id}" ]]; then
-        "${engine}" rm --force "${container_id}" >/dev/null 2>&1 || true
+        ${engine} rm --force "${container_id}" >/dev/null 2>&1 || true
       fi
       rm -rf -- "${workdir}"
     }
     trap cleanup EXIT
 
-    actual_version="$("${engine}" run --rm --entrypoint caddy "{{ image }}" version)"
+    actual_version="$(${engine} run --rm --entrypoint caddy "{{ image }}" version)"
     if [[ "${actual_version}" != "v${expected_release}"* ]]; then
       printf 'FAIL: expected v%s, got %s\n' "${expected_release}" "${actual_version}" >&2
       exit 1
@@ -199,11 +201,11 @@ verify-example name image:
 
     printf '%s\n' 'https://localhost {' '  respond "ok"' '}' > "${workdir}/Caddyfile"
     chmod 644 "${workdir}/Caddyfile"
-    container_id="$("${engine}" run --detach \
+    container_id="$(${engine} run --detach \
       --publish 127.0.0.1::80 --publish 127.0.0.1::443 \
       --volume "${workdir}/Caddyfile:/etc/caddy/Caddyfile:ro,z" "{{ image }}")"
-    http_port="$("${engine}" port "${container_id}" 80/tcp | head -n 1 | sed 's/.*://')"
-    https_port="$("${engine}" port "${container_id}" 443/tcp | head -n 1 | sed 's/.*://')"
+    http_port="$(${engine} port "${container_id}" 80/tcp | head -n 1 | sed 's/.*://')"
+    https_port="$(${engine} port "${container_id}" 443/tcp | head -n 1 | sed 's/.*://')"
     for _ in {1..20}; do
       http_status="$(curl --output /dev/null --silent \
         --resolve "localhost:${http_port}:127.0.0.1" \
@@ -217,7 +219,7 @@ verify-example name image:
       fi
       sleep 1
     done
-    "${engine}" logs "${container_id}" >&2
+    ${engine} logs "${container_id}" >&2
     printf 'FAIL: the rootless listeners did not respond\n' >&2
     exit 1
 
