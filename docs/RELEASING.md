@@ -1,6 +1,6 @@
 # Release procedure
 
-Signed Git tags are the release authority. `CADDY_VERSION` contains the
+Git tags are the release authority. `CADDY_VERSION` contains the
 upstream Caddy version used in the project image. Release tags add an image
 revision in the form `vX.Y.Z-rN`; the workflow creates the corresponding GitHub
 Release after publication succeeds.
@@ -39,9 +39,13 @@ After merging the release pull request:
 caddy_version="$(<CADDY_VERSION)"
 revision=1
 release_tag="v${caddy_version}-r${revision}"
-git tag --sign "${release_tag}" --message "Release ${release_tag}"
+git tag --annotate "${release_tag}" --message "Release ${release_tag}"
 git push origin "${release_tag}"
 ```
+
+Tags are not signed yet, and the release workflow does not check signatures. To
+sign them later, set up Git signing and use `git tag --sign` in place of
+`git tag --annotate`.
 
 Set `revision` to the selected release revision. The release workflow validates
 the Caddy portion of the tag against `CADDY_VERSION`, reruns CI, and publishes
@@ -65,6 +69,29 @@ When a stable Caddy release includes that change, delete `patches/curves/`,
 the `--with` flag, the CI step named `Verify curve names`, and the build-info
 check for the module. If no other patch remains, also delete `patches/`, the
 `COPY patches` line, and the `!patches/` line in `.dockerignore`.
+
+## Rehearse a release
+
+A manual run of the release workflow runs the whole publish path against a
+scratch image, `ghcr.io/thimslugga/caddy-cloudflare-rehearsal`, and never touches
+the real package:
+
+```shell
+gh workflow run release.yml --ref <branch>
+```
+
+The run follows the release steps in order. CI runs first, then the build, the
+push, the two attestations, the scan, and the stable tag copy. It prints the
+release notes and does not create a GitHub Release. The image version is
+`X.Y.Z-rehearsal`.
+
+Delete the scratch package afterwards. The token needs the `delete:packages`
+scope:
+
+```shell
+gh auth refresh --scopes delete:packages
+gh api --method DELETE /user/packages/container/caddy-cloudflare-rehearsal
+```
 
 ## Roll back
 
