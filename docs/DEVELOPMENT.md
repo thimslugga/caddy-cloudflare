@@ -86,7 +86,22 @@ that follow the format. Commits with other types do not appear in the draft.
 ## Build the image
 
 Use `just build` for a local image. It builds with Podman and never pushes.
-Set `CONTAINER_ENGINE=docker` to use Docker instead. The Containerfile copies
+Set `CONTAINER_ENGINE=docker` to use Docker instead. Do not set
+`CONTAINER_HOST`. Podman reads it as a remote connection URL.
+
+Run the image checks that CI runs against the image you built:
+
+```shell
+just build
+just verify-image
+just scan-image
+```
+
+`verify-image` checks the Caddy version, the plugin and patch modules, the OCI
+labels, two Caddyfiles, and an HTTP response. `scan-image` runs Trivy with
+`.trivyignore`. `verify-example` does the same version check for an example
+image. CI calls the same recipes. A local pass predicts the CI result, except for
+QEMU, the Compose steps, and publishing. The Containerfile copies
 `patches/` into the builder stage. Each module in `patches/` works around a gap
 in upstream Caddy and names the change that makes it unnecessary. See
 [`patches/README.md`](../patches/README.md).
