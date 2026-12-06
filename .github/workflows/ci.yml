@@ -65,10 +65,11 @@ jobs:
       - name: Install project tools
         uses: jdx/mise-action@6be3c7ed4c21d4f76b208d351d95aac273ebb76d # v5.2.4
 
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
-        with:
-          platforms: arm64
+      - name: Install QEMU user emulation
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes qemu-user-binfmt
 
       - name: Read build metadata
         id: build
@@ -195,10 +196,11 @@ jobs:
       - name: Install project tools
         uses: jdx/mise-action@6be3c7ed4c21d4f76b208d351d95aac273ebb76d # v5.2.4
 
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
-        with:
-          platforms: arm64
+      - name: Install QEMU user emulation
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes qemu-user-binfmt
 
       - name: Read Caddy version
         id: version
