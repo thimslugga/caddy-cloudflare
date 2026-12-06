@@ -7,7 +7,7 @@ Set `CADDY_SITE_ADDRESS` to a hostname in a Cloudflare managed zone and set
 Validate it with the project image:
 
 ```shell
-docker run --rm \
+podman run --rm \
   --env CF_API_TOKEN \
   --env CADDY_SITE_ADDRESS \
   --volume "${PWD}/Caddyfile:/etc/caddy/Caddyfile:ro" \

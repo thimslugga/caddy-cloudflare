@@ -6,7 +6,8 @@
 
 ## Examples
 
-- Containerfiles: `docs/examples/dockerfile`
+- Alpine Containerfile: `docs/examples/alpine`
+- Rootless Containerfile: `docs/examples/rootless`
 - Podman Quadlet: `docs/examples/quadlet`
 - Docker compose: `docs/examples/compose`
 - Caddy config: `docs/examples/caddy`

@@ -69,8 +69,9 @@ architectures.
    ```
 
 The examples workflow had the same step, with `containerfiles:
-docs/examples/dockerfile/${{ matrix.containerfile }}`, `image: caddy-example`,
-and `tags: ${{ matrix.name }}-multiarch`.
+docs/examples/${{ matrix.name }}/Containerfile`, `image: caddy-example`, and
+`tags: ${{ matrix.name }}-multiarch`. Before the examples moved into their own
+directories, the path was `docs/examples/dockerfile/${{ matrix.containerfile }}`.
 
 ## Restore the documentation
 

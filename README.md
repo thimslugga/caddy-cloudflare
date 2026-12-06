@@ -52,15 +52,15 @@ CF_API_TOKEN=replace-with-a-scoped-cloudflare-api-token
 Start Caddy with persistent data and configuration volumes:
 
 ```shell
-docker volume create caddy-data
-docker volume create caddy-config
-docker run --detach \
+podman volume create caddy-data
+podman volume create caddy-config
+podman run --detach \
   --name caddy \
   --env-file .env \
   --publish 80:80/tcp \
   --publish 443:443/tcp \
   --publish 443:443/udp \
-  --volume "${PWD}/Caddyfile:/etc/caddy/Caddyfile:ro" \
+  --volume "${PWD}/Caddyfile:/etc/caddy/Caddyfile:ro,z" \
   --volume caddy-data:/data \
   --volume caddy-config:/config \
   ghcr.io/thimslugga/caddy-cloudflare:2.11.9-r1
@@ -80,7 +80,8 @@ Create a Cloudflare API token limited to the zones Caddy manages. Grant `Zone`
 
 - [Caddyfile](docs/examples/caddy/README.md)
 - [Compose](docs/examples/compose/README.md)
-- [Containerfiles](docs/examples/dockerfile/README.md)
+- [Alpine Containerfile](docs/examples/alpine/README.md)
+- [Rootless Containerfile](docs/examples/rootless/README.md)
 - [Podman Quadlet](docs/examples/quadlet/README.md)
 
 ## Build locally
