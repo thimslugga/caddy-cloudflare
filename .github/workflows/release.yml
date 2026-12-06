@@ -72,6 +72,26 @@ jobs:
             printf 'created=%s\n' "$(git show -s --format=%cI HEAD)"
           } >> "${GITHUB_OUTPUT}"
 
+      - name: Log in to GitHub Container Registry
+        uses: redhat-actions/podman-login@50c2d9a331bb67c8fdab99b86455fad05e2e3252 # v2.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Write Docker-format credentials for attestations
+        env:
+          REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+          REGISTRY_USERNAME: ${{ github.actor }}
+        shell: bash
+        run: |
+          mkdir -p "${HOME}/.docker"
+          podman login \
+            --authfile "${HOME}/.docker/config.json" \
+            --username "${REGISTRY_USERNAME}" \
+            --password-stdin \
+            ghcr.io <<< "${REGISTRY_PASSWORD}"
+
       - name: Generate image metadata
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
