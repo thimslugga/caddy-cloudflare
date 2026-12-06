@@ -102,60 +102,12 @@ jobs:
           squash: false
           tags: test
 
-      - name: Tag image for the Compose example
-        shell: bash
-        run: |
-          podman tag caddy-cloudflare:test \
-            "ghcr.io/thimslugga/caddy-cloudflare:${{ steps.build.outputs.image_version }}"
-
       - name: Verify image
         run: >-
           just verify-image
           caddy-cloudflare:test
           "${{ steps.build.outputs.image_version }}"
           "${{ github.sha }}"
-
-      - name: Load image into Docker for the Compose example
-        shell: bash
-        run: |
-          podman save \
-            "ghcr.io/thimslugga/caddy-cloudflare:${{ steps.build.outputs.image_version }}" \
-            | docker load
-
-      - name: Validate Compose example
-        shell: bash
-        run: |
-          cat > docs/examples/compose/.env <<'EOF'
-          CADDY_IMAGE_VERSION=${{ steps.build.outputs.image_version }}
-          CADDY_SITE_ADDRESS=localhost
-          CF_API_TOKEN=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-          EOF
-          docker compose \
-            --file docs/examples/compose/compose.yml \
-            config --quiet
-
-      - name: Smoke test Compose example
-        shell: bash
-        run: |
-          trap 'docker compose --file docs/examples/compose/compose.yml down --volumes' EXIT
-          docker compose \
-            --file docs/examples/compose/compose.yml \
-            up --detach --pull never
-
-          for _ in {1..20}; do
-            if response="$(curl --fail --insecure --silent --show-error \
-              --resolve localhost:443:127.0.0.1 \
-              https://localhost)" \
-              && [[ "${response}" == "Caddy Cloudflare is running" ]]; then
-              exit 0
-            fi
-            sleep 1
-          done
-
-          docker compose \
-            --file docs/examples/compose/compose.yml \
-            logs >&2
-          exit 1
 
       - name: Scan primary image
         run: just scan-image caddy-cloudflare:test

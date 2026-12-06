@@ -24,7 +24,7 @@ for the hook stages and tool configuration.
 
 Container changes should also pass `just build` on a host with Podman. Pull
 requests build the primary image, verify its Caddy version and
-modules, validate supported examples, run a smoke test, and scan the image.
+modules, validate the example Caddyfile, run a smoke test, and scan the image.
 
 Keep `CADDY_VERSION`, dependency pins, and documentation synchronized. Do not
 add secrets, Cloudflare tokens, or private hostnames to examples or test data.

@@ -101,7 +101,7 @@ just scan-image
 labels, two Caddyfiles, and an HTTP response. `scan-image` runs Trivy with
 `.trivyignore`. `verify-example` does the same version check for an example
 image. CI calls the same recipes. A local pass predicts the CI result, except for
-QEMU, the Compose steps, and publishing.
+QEMU and publishing.
 
 The example Containerfiles build in a separate workflow, `examples.yml`. It runs
 when the examples, `container/`, or `patches/` change, before a release, and on
