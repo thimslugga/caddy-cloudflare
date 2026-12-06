@@ -92,14 +92,6 @@ jobs:
             --password-stdin \
             ghcr.io <<< "${REGISTRY_PASSWORD}"
 
-      - name: Generate image metadata
-        id: meta
-        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
-        with:
-          images: ${{ steps.release.outputs.image_path }}
-          tags: |
-            type=raw,value=${{ steps.release.outputs.image_version }}
-
       - name: Build image
         id: build
         uses: redhat-actions/buildah-build@719e3c40d8af9790c23eca13f7daa339f2867034 # v3.1.0
@@ -112,7 +104,6 @@ jobs:
           containerfiles: container/Containerfile
           context: .
           image: ${{ steps.release.outputs.image_name }}
-          labels: ${{ steps.meta.outputs.labels }}
           oci: true
           squash: false
           tags: ${{ steps.release.outputs.image_version }}
