@@ -5,6 +5,8 @@ on:
   push:
     tags:
       - "v*"
+  # A manual run rehearses the whole publish path against a scratch image name.
+  workflow_dispatch:
 
 concurrency:
   group: "release-${{ github.ref }}"
@@ -39,24 +41,34 @@ jobs:
         run: |
           caddy_version="$(<CADDY_VERSION)"
           release_tag="${GITHUB_REF_NAME}"
+          image_name="caddy-cloudflare"
 
           if [[ ! "${caddy_version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             printf 'Invalid CADDY_VERSION value: %s\n' "${caddy_version}" >&2
             exit 1
           fi
-          if [[ ! "${release_tag}" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)-r([1-9][0-9]*)$ ]]; then
-            printf 'Invalid release tag: %s\n' "${release_tag}" >&2
-            exit 1
-          fi
-          if [[ "${BASH_REMATCH[1]}" != "${caddy_version}" ]]; then
-            printf 'Tag Caddy version %s does not match CADDY_VERSION %s\n' \
-              "${BASH_REMATCH[1]}" "${caddy_version}" >&2
-            exit 1
+
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            # Rehearsal: publish to a scratch image, never to the real package.
+            image_name="caddy-cloudflare-rehearsal"
+            release_tag="v${caddy_version}-rehearsal"
+          else
+            if [[ ! "${release_tag}" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)-r([1-9][0-9]*)$ ]]; then
+              printf 'Invalid release tag: %s\n' "${release_tag}" >&2
+              exit 1
+            fi
+            if [[ "${BASH_REMATCH[1]}" != "${caddy_version}" ]]; then
+              printf 'Tag Caddy version %s does not match CADDY_VERSION %s\n' \
+                "${BASH_REMATCH[1]}" "${caddy_version}" >&2
+              exit 1
+            fi
           fi
 
           {
             printf 'caddy_version=%s\n' "${caddy_version}"
             printf 'image_version=%s\n' "${release_tag#v}"
+            printf 'image_name=%s\n' "${image_name}"
+            printf 'image_path=ghcr.io/%s/%s\n' "${GITHUB_REPOSITORY_OWNER,,}" "${image_name}"
             printf 'created=%s\n' "$(git show -s --format=%cI HEAD)"
           } >> "${GITHUB_OUTPUT}"
 
@@ -64,7 +76,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
-          images: ghcr.io/${{ github.repository }}
+          images: ${{ steps.release.outputs.image_path }}
           tags: |
             type=raw,value=${{ steps.release.outputs.image_version }}
 
@@ -79,7 +91,7 @@ jobs:
             VCS_REF=${{ github.sha }}
           containerfiles: container/Containerfile
           context: .
-          image: caddy-cloudflare
+          image: ${{ steps.release.outputs.image_name }}
           labels: ${{ steps.meta.outputs.labels }}
           oci: true
           squash: false
@@ -100,12 +112,14 @@ jobs:
         with:
           push-to-registry: true
           subject-digest: ${{ steps.push.outputs.digest }}
-          subject-name: ghcr.io/${{ github.repository }}
+          subject-name: ${{ steps.release.outputs.image_path }}
 
       - name: Generate image SBOM
         env:
+          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+          TRIVY_USERNAME: ${{ github.actor }}
           IMAGE_DIGEST: ${{ steps.push.outputs.digest }}
-          IMAGE_NAME: ghcr.io/${{ github.repository }}
+          IMAGE_NAME: ${{ steps.release.outputs.image_path }}
         shell: bash
         run: |
           trivy image \
@@ -120,12 +134,14 @@ jobs:
           push-to-registry: true
           sbom-path: ${{ runner.temp }}/sbom.spdx.json
           subject-digest: ${{ steps.push.outputs.digest }}
-          subject-name: ghcr.io/${{ github.repository }}
+          subject-name: ${{ steps.release.outputs.image_path }}
 
       - name: Scan published immutable image
         env:
+          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+          TRIVY_USERNAME: ${{ github.actor }}
           IMAGE_DIGEST: ${{ steps.push.outputs.digest }}
-          IMAGE_NAME: ghcr.io/${{ github.repository }}
+          IMAGE_NAME: ${{ steps.release.outputs.image_path }}
         run: >-
           trivy image
           --exit-code 1
@@ -138,7 +154,7 @@ jobs:
       - name: Update stable image tags
         env:
           IMAGE_DIGEST: ${{ steps.push.outputs.digest }}
-          IMAGE_NAME: ghcr.io/${{ github.repository }}
+          IMAGE_NAME: ${{ steps.release.outputs.image_path }}
           CADDY_VERSION: ${{ steps.release.outputs.caddy_version }}
         shell: bash
         run: |
@@ -156,7 +172,7 @@ jobs:
           CADDY_VERSION: ${{ steps.release.outputs.caddy_version }}
           GH_TOKEN: ${{ github.token }}
           IMAGE_DIGEST: ${{ steps.push.outputs.digest }}
-          IMAGE_NAME: ghcr.io/${{ github.repository }}
+          IMAGE_NAME: ${{ steps.release.outputs.image_path }}
           IMAGE_VERSION: ${{ steps.release.outputs.image_version }}
         shell: bash
         run: |
@@ -181,6 +197,12 @@ jobs:
             printf -- '- caddy-security: %s\n' "${security_version}"
           } > "${notes_file}"
 
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            printf 'Rehearsal: no GitHub Release is created. The notes would be:\n\n'
+            cat "${notes_file}"
+            exit 0
+          fi
+
           gh release create "${GITHUB_REF_NAME}" \
             --notes-file "${notes_file}" \
             --title "Release ${GITHUB_REF_NAME}" \
@@ -189,7 +211,7 @@ jobs:
       - name: Summarize published digest
         env:
           IMAGE_DIGEST: ${{ steps.push.outputs.digest }}
-          IMAGE_NAME: ghcr.io/${{ github.repository }}
+          IMAGE_NAME: ${{ steps.release.outputs.image_path }}
           IMAGE_VERSION: ${{ steps.release.outputs.image_version }}
         shell: bash
         run: |

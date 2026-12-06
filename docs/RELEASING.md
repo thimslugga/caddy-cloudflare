@@ -66,6 +66,29 @@ the `--with` flag, the CI step named `Verify curve names`, and the build-info
 check for the module. If no other patch remains, also delete `patches/`, the
 `COPY patches` line, and the `!patches/` line in `.dockerignore`.
 
+## Rehearse a release
+
+A manual run of the release workflow runs the whole publish path against a
+scratch image, `ghcr.io/thimslugga/caddy-cloudflare-rehearsal`, and never touches
+the real package:
+
+```shell
+gh workflow run release.yml --ref <branch>
+```
+
+The run follows the release steps in order. CI runs first, then the build, the
+push, the two attestations, the scan, and the stable tag copy. It prints the
+release notes and does not create a GitHub Release. The image version is
+`X.Y.Z-rehearsal`.
+
+Delete the scratch package afterwards. The token needs the `delete:packages`
+scope:
+
+```shell
+gh auth refresh --scopes delete:packages
+gh api --method DELETE /user/packages/container/caddy-cloudflare-rehearsal
+```
+
 ## Roll back
 
 Redeploy the previous `X.Y.Z-rN` tag or digest first. If mutable tags must be
