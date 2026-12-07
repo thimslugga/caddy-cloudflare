@@ -54,6 +54,9 @@ Start Caddy with persistent data and configuration volumes:
 ```shell
 podman volume create caddy-data
 podman volume create caddy-config
+```
+
+```shell
 podman run --detach \
   --name caddy \
   --env-file .env \
@@ -63,7 +66,7 @@ podman run --detach \
   --volume "${PWD}/Caddyfile:/etc/caddy/Caddyfile:ro,z" \
   --volume caddy-data:/data \
   --volume caddy-config:/config \
-  ghcr.io/thimslugga/caddy-cloudflare:2.11.9-r1
+  ghcr.io/thimslugga/caddy-cloudflare:2.11.9-r2
 ```
 
 Keep `/data` during upgrades because it stores certificates and other Caddy

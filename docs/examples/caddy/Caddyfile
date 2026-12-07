@@ -3,6 +3,9 @@
 }
 
 {$CADDY_SITE_ADDRESS:localhost} {
+  tls {
+    curves secp384r1mlkem1024 secp256r1mlkem768 x25519mlkem768 secp384r1
+  }
   encode zstd gzip
   respond "Caddy Cloudflare is running"
 }

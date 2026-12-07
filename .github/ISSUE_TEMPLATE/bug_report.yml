@@ -1,0 +1,56 @@
+---
+name: Bug report
+description: Report a problem with the image or the examples
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not report security vulnerabilities here. Use
+        [private vulnerability reporting](https://github.com/thimslugga/caddy-cloudflare/security/advisories/new).
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened
+      description: Describe the problem and what you expected to happen instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: List the steps, and include the Caddyfile or the command you ran. Remove any tokens.
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Image tag or digest
+      placeholder: 2.11.9-r2
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Host and container engine
+      description: The host OS and architecture, and the Podman or Docker version.
+      placeholder: Fedora, amd64, Podman 6.2.0
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Paste relevant log output. Remove any tokens.
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched for similar issues.
+          required: true
+        - label: I tested with the latest image tag.
+          required: false

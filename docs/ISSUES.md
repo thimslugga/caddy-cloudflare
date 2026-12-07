@@ -1,7 +1,5 @@
 # Project Issues and Gaps
 
-Reviewed on 2026-09-26 and updated after implementing the remediation plan.
-
 ## Validation completed
 
 - Actionlint, Yamllint, Rumdl, Hadolint, Just formatting, Ruff, and
