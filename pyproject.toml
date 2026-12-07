@@ -55,17 +55,18 @@ exclude = [
     ".rumdl_cache",
     ".ryl_cache",
     ".venv",
+    "venv",
     "__pypackages__",
     "_build",
-    "buck-out",
     "build",
     "dist",
     "target",
+    "buck-out",
     "node_modules",
     "site-packages",
     "vendor",
     "third-party",
-    "venv",
+    "third_party"
 ]
 
 [tool.ruff.lint]
