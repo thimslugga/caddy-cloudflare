@@ -5,7 +5,7 @@ on:
   push:
     tags:
       - "v*"
-  # A manual run rehearses the whole publish path against a scratch image name.
+  # A manual run tests the whole publish path against a scratch image name.
   workflow_dispatch:
 
 concurrency:
@@ -49,9 +49,9 @@ jobs:
           fi
 
           if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
-            # Rehearsal: publish to a scratch image, never to the real package.
-            image_name="caddy-cloudflare-rehearsal"
-            release_tag="v${caddy_version}-rehearsal"
+            # Test run: publish to a scratch image, never to the real package.
+            image_name="caddy-cloudflare-test"
+            release_tag="v${caddy_version}-test"
           else
             if [[ ! "${release_tag}" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)-r([1-9][0-9]*)$ ]]; then
               printf 'Invalid release tag: %s\n' "${release_tag}" >&2
@@ -209,7 +209,7 @@ jobs:
           } > "${notes_file}"
 
           if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
-            printf 'Rehearsal: no GitHub Release is created. The notes would be:\n\n'
+            printf 'Test run: no GitHub Release is created. The notes would be:\n\n'
             cat "${notes_file}"
             exit 0
           fi
