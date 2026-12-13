@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install project tools
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
 
       - name: Read Caddy version
         id: version
@@ -34,7 +34,7 @@ jobs:
         run: printf 'value=%s\n' "$(<CADDY_VERSION)" >> "${GITHUB_OUTPUT}"
 
       - name: Build example
-        uses: redhat-actions/buildah-build@719e3c40d8af9790c23eca13f7daa339f2867034 # v3.1.0
+        uses: redhat-actions/buildah-build@fe349219661724c38ee6c7c550cf888f5516b32e # v3.2.0
         with:
           build-args: |
             BUILD_DATE=${{ github.event.repository.updated_at }}
